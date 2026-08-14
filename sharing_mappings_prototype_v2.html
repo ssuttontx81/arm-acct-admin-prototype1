@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sharing & Mappings — Forth CRM Prototype</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; background: #F5F3F0; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 32px 16px; }
+
+  /* ── Color tokens ── */
+  :root {
+    --bg-primary: #FFFFFF;
+    --bg-secondary: #F7F5F2;
+    --bg-tertiary: #F0EDE8;
+    --text-primary: #1A001A;
+    --text-secondary: #5A5659;
+    --text-tertiary: #8C888A;
+    --border-light: #E8E4E0;
+    --border-mid: #D0CCC8;
+    --plum: #560059;
+    --plum-light: #F5EBF5;
+    --plum-mid: #D4A8D6;
+    --plum-dark: #3D0040;
+    --orange: #FF7F15;
+    --orange-light: #FFF3E0;
+    --teal: #0F6E56;
+    --teal-light: #E1F5EE;
+    --teal-mid: #5DCAA5;
+    --green-bg: #EAF3DE;
+    --green-text: #3B6D11;
+    --green-border: #97C459;
+    --amber-bg: #FFF3E0;
+    --amber-text: #C06000;
+    --amber-border: #FFC87A;
+    --blue-bg: #E6F1FB;
+    --blue-text: #185FA5;
+    --blue-border: #85B7EB;
+    --pink-bg: #FBEAF0;
+    --pink-text: #993556;
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+  }
+
+  .prototype-frame { width: 100%; max-width: 860px; background: var(--bg-primary); border-radius: var(--radius-lg); border: 0.5px solid var(--border-light); overflow: hidden; box-shadow: 0 2px 16px rgba(0,0,0,0.08); }
+
+  /* ── Shell ── */
+  .sm-shell { display: flex; min-height: 600px; font-family: inherit; background: var(--bg-tertiary); overflow: hidden; }
+  .sm-sidebar { width: 210px; min-width: 210px; background: var(--bg-primary); border-right: 0.5px solid var(--border-light); display: flex; flex-direction: column; }
+  .sm-sidebar-header { padding: 14px 16px 10px; border-bottom: 0.5px solid var(--border-light); }
+  .sm-breadcrumb { font-size: 11px; color: var(--text-tertiary); margin-bottom: 2px; }
+  .sm-sidebar-title { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+  .sm-nav-section { padding: 10px 16px 4px; font-size: 10px; font-weight: 500; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; }
+  .sm-nav-item { display: flex; align-items: center; gap: 8px; padding: 8px 16px; font-size: 13px; cursor: pointer; color: var(--text-secondary); border-left: 2px solid transparent; transition: background 0.12s; }
+  .sm-nav-item:hover { background: var(--bg-secondary); color: var(--text-primary); }
+  .sm-nav-item.active { background: var(--bg-secondary); color: var(--plum); border-left: 2px solid var(--plum); font-weight: 500; }
+  .sm-nav-item.future { color: var(--text-tertiary); font-style: italic; }
+  .sm-nav-icon { width: 14px; height: 14px; flex-shrink: 0; }
+  .sm-soon { font-size: 9px; margin-left: auto; color: var(--text-tertiary); background: var(--bg-tertiary); padding: 1px 5px; border-radius: 8px; }
+
+  .sm-content { flex: 1; padding: 24px 28px; overflow-y: auto; background: var(--bg-primary); }
+  .sm-page-title { font-size: 18px; font-weight: 500; color: var(--text-primary); margin-bottom: 4px; }
+  .sm-page-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 16px; }
+
+  .sm-info-banner { background: var(--plum-light); border: 0.5px solid var(--plum-mid); border-left: 3px solid var(--plum); border-radius: 0; padding: 10px 14px; font-size: 12px; color: var(--plum); margin-bottom: 20px; line-height: 1.5; }
+
+  .sm-section-label { font-size: 11px; font-weight: 500; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin: 20px 0 10px; }
+
+  .sm-accordion { border: 0.5px solid var(--border-light); border-radius: var(--radius-md); margin-bottom: 8px; overflow: hidden; }
+  .sm-accordion-header { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--bg-secondary); cursor: pointer; user-select: none; }
+  .sm-accordion-header:hover { background: var(--bg-tertiary); }
+  .sm-acc-left { display: flex; align-items: center; gap: 10px; }
+  .sm-acc-avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 500; flex-shrink: 0; }
+  .sm-acc-name { font-size: 13px; font-weight: 500; color: var(--text-primary); }
+  .sm-acc-meta { font-size: 11px; color: var(--text-tertiary); }
+  .sm-acc-badges { display: flex; gap: 6px; align-items: center; }
+  .sm-badge { font-size: 10px; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+  .sm-badge-warn { background: var(--amber-bg); color: var(--amber-text); border: 0.5px solid var(--amber-border); }
+  .sm-badge-ok { background: var(--green-bg); color: var(--green-text); border: 0.5px solid var(--green-border); }
+  .sm-badge-ro { background: var(--bg-tertiary); color: var(--text-tertiary); border: 0.5px solid var(--border-mid); }
+  .sm-chevron { font-size: 10px; color: var(--text-tertiary); transition: transform 0.15s; display: inline-block; }
+  .sm-chevron.open { transform: rotate(180deg); }
+  .sm-accordion-body { display: none; padding: 0 14px 14px; background: var(--bg-primary); }
+  .sm-accordion-body.open { display: block; }
+
+  .sm-mapping-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .sm-mapping-table th { font-size: 11px; color: var(--text-tertiary); font-weight: 500; text-align: left; padding: 6px 8px; border-bottom: 0.5px solid var(--border-light); }
+  .sm-mapping-table td { padding: 7px 8px; font-size: 13px; border-bottom: 0.5px solid var(--border-light); color: var(--text-primary); vertical-align: middle; }
+  .sm-mapping-table tr:last-child td { border-bottom: none; }
+  .sm-sys-row { background: var(--bg-secondary); }
+  .sm-arrow-col { text-align: center; color: var(--text-tertiary); width: 32px; }
+
+  .sm-select { font-size: 12px; padding: 5px 8px; border: 0.5px solid var(--border-mid); border-radius: var(--radius-md); background: var(--bg-primary); color: var(--text-primary); cursor: pointer; min-width: 160px; }
+  .sm-select:focus { outline: none; border-color: var(--plum); }
+  .sm-readonly-val { font-size: 12px; color: var(--text-secondary); font-style: italic; }
+  .sm-system-tag { font-size: 10px; background: var(--bg-tertiary); color: var(--text-tertiary); padding: 1px 6px; border-radius: 8px; margin-left: 6px; }
+  .sm-warn-icon { color: var(--amber-text); font-size: 13px; margin-right: 4px; }
+  .sm-lock { font-size: 11px; margin-right: 4px; }
+
+  .sm-configured-by { font-size: 11px; color: var(--text-tertiary); font-style: italic; margin-top: 10px; padding: 6px 8px; background: var(--bg-secondary); border-radius: var(--radius-sm); }
+
+  .sm-save-row { display: flex; justify-content: flex-end; margin-top: 12px; gap: 8px; }
+  .sm-btn-primary { font-size: 12px; padding: 6px 16px; border-radius: var(--radius-md); border: 0.5px solid var(--plum); background: var(--plum); color: white; cursor: pointer; }
+  .sm-btn-primary:hover { background: var(--plum-dark); }
+  .sm-btn-ghost { font-size: 12px; padding: 6px 16px; border-radius: var(--radius-md); border: 0.5px solid var(--border-mid); background: transparent; color: var(--text-secondary); cursor: pointer; }
+  .sm-btn-ghost:hover { background: var(--bg-secondary); }
+  .sm-divider { border: none; border-top: 0.5px solid var(--border-light); margin: 20px 0; }
+
+  .sm-toast { position: fixed; bottom: 24px; right: 24px; background: var(--plum); color: white; padding: 10px 18px; border-radius: var(--radius-md); font-size: 12px; display: none; box-shadow: 0 4px 12px rgba(86,0,89,0.3); }
+</style>
+</head>
+<body>
+
+<div class="prototype-frame">
+  <div style="background: var(--plum); padding: 10px 20px; display: flex; align-items: center; gap: 10px;">
+    <svg width="20" height="20" viewBox="0 0 40 40" fill="none"><path d="M20 5L35 13V27L20 35L5 27V13L20 5Z" fill="rgba(255,255,255,0.2)" stroke="white" stroke-width="2"/></svg>
+    <span style="font-size: 13px; font-weight: 500; color: white;">Forth CRM</span>
+    <span style="font-size: 11px; color: rgba(255,255,255,0.5); margin-left: 4px;">— Sharing &amp; Mappings prototype</span>
+  </div>
+
+  <div class="sm-shell">
+    <div class="sm-sidebar">
+      <div class="sm-sidebar-header">
+        <div class="sm-breadcrumb">Users &amp; Administration</div>
+        <div class="sm-sidebar-title">Sharing &amp; Mappings</div>
+      </div>
+      <div style="padding-top: 8px;">
+        <div class="sm-nav-section">Configuration</div>
+        <div class="sm-nav-item active">
+          <svg class="sm-nav-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="8" height="10" rx="1" stroke="currentColor" stroke-width="1.2"/><path d="M5 6h4M5 8.5h3" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M9 2v3h3" stroke="currentColor" stroke-width="1" stroke-linecap="round"/></svg>
+          Document Types
+        </div>
+        <div class="sm-nav-item future">
+          <svg class="sm-nav-icon" viewBox="0 0 16 16" fill="none"><rect x="3" y="2" width="8" height="10" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="5.5" y="4.5" width="8" height="10" rx="1" fill="var(--bg-primary)" stroke="currentColor" stroke-width="1.2"/></svg>
+          Document &amp; Package Templates <span class="sm-soon">soon</span>
+        </div>
+        <div class="sm-nav-item future">
+          <svg class="sm-nav-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="9" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M5 7h6M5 9.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Enrollment Plans <span class="sm-soon">soon</span>
+        </div>
+        <div class="sm-nav-item future">
+          <svg class="sm-nav-icon" viewBox="0 0 16 16" fill="none"><path d="M8 2l5 3v3c0 3-2.2 5-5 6-2.8-1-5-3-5-6V5l5-3z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          Creditors <span class="sm-soon">soon</span>
+        </div>
+        <div class="sm-nav-item future">
+          <svg class="sm-nav-icon" viewBox="0 0 16 16" fill="none"><path d="M3 8h5M3 5h8M3 11h6" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Stages <span class="sm-soon">soon</span>
+        </div>
+        <div class="sm-nav-item future">
+          <svg class="sm-nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.2"/><path d="M8 5v3l2 1" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Statuses <span class="sm-soon">soon</span>
+        </div>
+        <div class="sm-nav-item future">
+          <svg class="sm-nav-icon" viewBox="0 0 16 16" fill="none"><path d="M2 13V9M6 13V5M10 13V7M14 13V3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          Budget Fields <span class="sm-soon">soon</span>
+        </div>
+        <div class="sm-nav-item future">
+          <svg class="sm-nav-icon" viewBox="0 0 16 16" fill="none"><path d="M4 3v10M12 3v10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M4 6h8M4 10h8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Debt Types <span class="sm-soon">soon</span>
+        </div>
+        <div class="sm-nav-item future">
+          <svg class="sm-nav-icon" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="12" height="12" rx="1.5" stroke="currentColor" stroke-width="1.2"/><path d="M5 8h6M5 5.5h3M5 10.5h4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+          Comp Templates <span class="sm-soon">soon</span>
+        </div>
+        <div class="sm-nav-item future">
+          <svg class="sm-nav-icon" viewBox="0 0 16 16" fill="none"><circle cx="4" cy="8" r="2" stroke="currentColor" stroke-width="1.2"/><circle cx="12" cy="4" r="2" stroke="currentColor" stroke-width="1.2"/><circle cx="12" cy="12" r="2" stroke="currentColor" stroke-width="1.2"/><path d="M5.8 7l4.4-2.4M5.8 9l4.4 2.4" stroke="currentColor" stroke-width="1.2"/></svg>
+          Webhooks <span class="sm-soon">soon</span>
+        </div>
+        <div class="sm-nav-item future">
+          <svg class="sm-nav-icon" viewBox="0 0 16 16" fill="none"><path d="M8 2L3 9h4l-1 5 5-7H7l1-5z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+          Triggers <span class="sm-soon">soon</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sm-content">
+      <div class="sm-page-title">Document Types</div>
+      <div class="sm-page-desc">Map document types shared with you by other Forth CRM accounts, and configure how your document types map to accounts you submit to.</div>
+
+      <div class="sm-info-banner">
+        The accounts below are accounts you have an active relationship with. Mappings you configure here determine how documents are categorized when files are submitted between accounts.
+      </div>
+
+      <div class="sm-section-label">Accounts you submit to</div>
+
+      <!-- Ironclad — open, 2 unmapped -->
+      <div class="sm-accordion">
+        <div class="sm-accordion-header" onclick="toggleAcc('acc1')">
+          <div class="sm-acc-left">
+            <div class="sm-acc-avatar" style="background: var(--plum-light); color: var(--plum);">ILC</div>
+            <div>
+              <div class="sm-acc-name">Ironclad Legal Center</div>
+              <div class="sm-acc-meta">Servicer · acct #3821</div>
+            </div>
+          </div>
+          <div class="sm-acc-badges">
+            <span class="sm-badge sm-badge-warn" id="badge-acc1">2 unmapped</span>
+            <span class="sm-chevron open" id="chev-acc1">&#9660;</span>
+          </div>
+        </div>
+        <div class="sm-accordion-body open" id="body-acc1">
+          <table class="sm-mapping-table">
+            <thead>
+              <tr>
+                <th>Your document type</th>
+                <th class="sm-arrow-col"></th>
+                <th>Maps to (Ironclad Legal Center)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="sm-sys-row">
+                <td>General / Misc <span class="sm-system-tag">system</span></td>
+                <td class="sm-arrow-col">&#8596;</td>
+                <td><span class="sm-lock">&#128274;</span><span class="sm-readonly-val">General / Misc (auto-mapped)</span></td>
+              </tr>
+              <tr class="sm-sys-row">
+                <td>Client Agreement <span class="sm-system-tag">system</span></td>
+                <td class="sm-arrow-col">&#8596;</td>
+                <td><span class="sm-lock">&#128274;</span><span class="sm-readonly-val">Client Agreement (auto-mapped)</span></td>
+              </tr>
+              <tr>
+                <td><span class="sm-warn-icon" id="warn-poa">&#9888;</span>POA</td>
+                <td class="sm-arrow-col">&#8596;</td>
+                <td>
+                  <select class="sm-select" onchange="handleMap(this, 'warn-poa')">
+                    <option value="">Select document type</option>
+                    <option value="poa">Power of Attorney</option>
+                    <option value="loa">Letter of Authorization</option>
+                    <option value="auth">Client Authorization</option>
+                  </select>
+                </td>
+              </tr>
+              <tr>
+                <td><span class="sm-warn-icon" id="warn-atc">&#9888;</span>CapitalONE ATC</td>
+                <td class="sm-arrow-col">&#8596;</td>
+                <td>
+                  <select class="sm-select" onchange="handleMap(this, 'warn-atc')">
+                    <option value="">Select document type</option>
+                    <option value="atc">Authorization to Communicate</option>
+                    <option value="atc-cap">ATC - Capital One</option>
+                    <option value="atc-gen">General ATC</option>
+                  </select>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="sm-save-row">
+            <button class="sm-btn-ghost">Cancel</button>
+            <button class="sm-btn-primary" onclick="showToast('Mappings saved for Ironclad Legal Center')">Save mappings</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cordoba — collapsed, all mapped -->
+      <div class="sm-accordion">
+        <div class="sm-accordion-header" onclick="toggleAcc('acc2')">
+          <div class="sm-acc-left">
+            <div class="sm-acc-avatar" style="background: var(--amber-bg); color: var(--amber-text);">CLG</div>
+            <div>
+              <div class="sm-acc-name">Cordoba Legal Group</div>
+              <div class="sm-acc-meta">Servicer · acct #6201</div>
+            </div>
+          </div>
+          <div class="sm-acc-badges">
+            <span class="sm-badge sm-badge-ok">All mapped</span>
+            <span class="sm-chevron" id="chev-acc2">&#9660;</span>
+          </div>
+        </div>
+        <div class="sm-accordion-body" id="body-acc2">
+          <table class="sm-mapping-table">
+            <thead>
+              <tr>
+                <th>Your document type</th>
+                <th class="sm-arrow-col"></th>
+                <th>Maps to (Cordoba Legal Group)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="sm-sys-row">
+                <td>General / Misc <span class="sm-system-tag">system</span></td>
+                <td class="sm-arrow-col">&#8596;</td>
+                <td><span class="sm-lock">&#128274;</span><span class="sm-readonly-val">General / Misc (auto-mapped)</span></td>
+              </tr>
+              <tr class="sm-sys-row">
+                <td>Client Agreement <span class="sm-system-tag">system</span></td>
+                <td class="sm-arrow-col">&#8596;</td>
+                <td><span class="sm-lock">&#128274;</span><span class="sm-readonly-val">Client Agreement (auto-mapped)</span></td>
+              </tr>
+              <tr>
+                <td>POA</td>
+                <td class="sm-arrow-col">&#8596;</td>
+                <td>
+                  <select class="sm-select">
+                    <option value="poa" selected>POA - Legal</option>
+                    <option value="loa">Letter of Authorization</option>
+                  </select>
+                </td>
+              </tr>
+              <tr>
+                <td>CapitalONE ATC</td>
+                <td class="sm-arrow-col">&#8596;</td>
+                <td>
+                  <select class="sm-select">
+                    <option value="atc" selected>ATC - Capital One / Discover</option>
+                    <option value="atc-gen">General ATC</option>
+                  </select>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="sm-save-row">
+            <button class="sm-btn-ghost">Cancel</button>
+            <button class="sm-btn-primary" onclick="showToast('Mappings saved for Cordoba Legal Group')">Save mappings</button>
+          </div>
+        </div>
+      </div>
+
+      <hr class="sm-divider">
+
+      <div class="sm-section-label">Accounts that submit to you</div>
+
+      <!-- Allied — collapsed, read-only -->
+      <div class="sm-accordion">
+        <div class="sm-accordion-header" onclick="toggleAcc('acc3')">
+          <div class="sm-acc-left">
+            <div class="sm-acc-avatar" style="background: var(--blue-bg); color: var(--blue-text);">ADR</div>
+            <div>
+              <div class="sm-acc-name">Allied Debt Relief</div>
+              <div class="sm-acc-meta">Affiliate · acct #4490</div>
+            </div>
+          </div>
+          <div class="sm-acc-badges">
+            <span class="sm-badge sm-badge-ro">Read only</span>
+            <span class="sm-chevron" id="chev-acc3">&#9660;</span>
+          </div>
+        </div>
+        <div class="sm-accordion-body" id="body-acc3">
+          <div class="sm-configured-by">&#128274; Configured by Allied Debt Relief. Contact them to update these mappings.</div>
+          <table class="sm-mapping-table" style="margin-top: 10px;">
+            <thead>
+              <tr>
+                <th>Their document type</th>
+                <th class="sm-arrow-col"></th>
+                <th>Mapped to your type</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="sm-sys-row">
+                <td>General / Misc <span class="sm-system-tag">system</span></td>
+                <td class="sm-arrow-col">&#8596;</td>
+                <td><span class="sm-readonly-val">General / Misc</span></td>
+              </tr>
+              <tr class="sm-sys-row">
+                <td>Client Agreement <span class="sm-system-tag">system</span></td>
+                <td class="sm-arrow-col">&#8596;</td>
+                <td><span class="sm-readonly-val">Client Agreement</span></td>
+              </tr>
+              <tr>
+                <td>Power of Attorney</td>
+                <td class="sm-arrow-col">&#8596;</td>
+                <td><span class="sm-readonly-val">POA</span></td>
+              </tr>
+              <tr>
+                <td>Authorization to Communicate</td>
+                <td class="sm-arrow-col">&#8596;</td>
+                <td><span class="sm-readonly-val">CapitalONE ATC</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="sm-toast" id="toast"></div>
+
+<script>
+function toggleAcc(id) {
+  const body = document.getElementById('body-' + id);
+  const chev = document.getElementById('chev-' + id);
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open', !isOpen);
+  chev.classList.toggle('open', !isOpen);
+}
+
+function handleMap(sel, warnId) {
+  const warn = document.getElementById(warnId);
+  if (sel.value && warn) warn.style.display = 'none';
+  const selects = document.querySelectorAll('#body-acc1 select');
+  let count = 0;
+  selects.forEach(s => { if (!s.value) count++; });
+  const badge = document.getElementById('badge-acc1');
+  if (badge) {
+    if (count === 0) {
+      badge.textContent = 'All mapped';
+      badge.className = 'sm-badge sm-badge-ok';
+    } else {
+      badge.textContent = count + ' unmapped';
+    }
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2500);
+}
+</script>
+</body>
+</html>
