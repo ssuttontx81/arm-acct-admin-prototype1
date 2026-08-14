@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account Relationships — pay.forthcrm.com Prototype</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; background: #f0f0f0; padding: 20px; }
+.topbar { background: #2d1b4e; padding: 0; display: flex; align-items: center; height: 36px; }
+.topbar-logo { padding: 0 14px; color: white; font-size: 14px; font-weight: bold; border-right: 1px solid rgba(255,255,255,0.15); height: 100%; display: flex; align-items: center; }
+.topbar-tabs { display: flex; height: 100%; flex-wrap: wrap; }
+.topbar-tab { padding: 0 12px; font-size: 11px; color: rgba(255,255,255,0.75); display: flex; align-items: center; cursor: pointer; border-right: 1px solid rgba(255,255,255,0.08); }
+.topbar-tab:hover { background: rgba(255,255,255,0.1); }
+.topbar-tab.active { background: #e8650a; color: white; font-weight: bold; }
+.error-banner { background: #fdeaea; border: 1px solid #e0b4b4; color: #a33; padding: 6px 12px; font-size: 11px; display: flex; align-items: center; gap: 8px; }
+.error-banner .err-icon { width: 14px; height: 14px; border-radius: 50%; background: #cc3333; color: white; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; font-weight: bold; flex-shrink: 0; }
+.actionbar { background: #3d2060; padding: 4px 10px; display: flex; align-items: center; gap: 12px; }
+.actionbar input { background: #2a1545; border: 1px solid #5a3d80; color: white; font-size: 11px; padding: 3px 8px; width: 200px; border-radius: 2px; }
+.actionbar-btn { font-size: 11px; color: #aaffaa; cursor: pointer; }
+.breadcrumb { background: white; padding: 5px 10px; font-size: 11px; color: #666; border-bottom: 1px solid #ddd; }
+.breadcrumb a { color: #2244aa; text-decoration: none; }
+.page-body { padding: 20px; background: white; }
+.acct-header { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid #e0e0e0; }
+.acct-avatar { width: 44px; height: 44px; border-radius: 50%; background: #f0e8f0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 500; color: #560059; flex-shrink: 0; }
+.acct-name { font-size: 16px; font-weight: 500; color: #222; }
+.acct-meta { font-size: 12px; color: #888; margin-top: 2px; }
+.section-row { display: flex; border-bottom: 1px solid #e0e0e0; align-items: stretch; }
+.section-col { padding: 12px 14px; border-right: 1px solid #e0e0e0; min-width: 0; }
+.section-col:last-child { border-right: none; }
+.section-col.w2 { width: 240px; min-width: 240px; }
+.section-col.flex1 { flex: 1; }
+.section-header { font-size: 11px; font-weight: bold; color: #333; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid #e0e0e0; }
+.subhead { font-size: 10px; font-weight: bold; color: #555; margin: 8px 0 4px; letter-spacing: 0.02em; }
+.field-row { display: flex; align-items: flex-start; margin-bottom: 5px; }
+.field-label { font-size: 11px; color: #555; width: 92px; min-width: 92px; padding-top: 3px; font-weight: bold; }
+.field-input { font-size: 11px; border: 1px solid #bbb; padding: 2px 5px; width: 130px; color: #222; }
+.field-select { font-size: 11px; border: 1px solid #bbb; padding: 2px 4px; width: 130px; color: #222; }
+.cb-list { font-size: 11px; line-height: 1.75; color: #222; }
+.cb-list.cols2 { column-count: 2; column-gap: 14px; }
+.cb-list label { display: flex; align-items: center; gap: 5px; cursor: pointer; break-inside: avoid; }
+.cb-list input[type=checkbox], .cb-list input[type=radio] { width: 12px; height: 12px; flex-shrink: 0; }
+.radio-row { display: flex; align-items: center; gap: 4px; break-inside: avoid; line-height: 1.75; }
+.radio-row input { width: 12px; height: 12px; flex-shrink: 0; }
+.textarea { font-size: 10px; border: 1px solid #bbb; padding: 4px 6px; width: 100%; height: 90px; color: #333; resize: none; font-family: Arial, sans-serif; line-height: 1.4; }
+.note-orange { font-size: 10px; color: #cc4400; font-weight: bold; margin-bottom: 6px; }
+.link-blue { color: #2244aa; font-size: 11px; text-decoration: none; font-weight: bold; }
+.muted { color: #999; font-size: 10px; }
+.rel-section { padding: 14px; border-bottom: 1px solid #e0e0e0; }
+.rel-section-title { font-size: 11px; font-weight: bold; color: #333; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid #e0e0e0; display: flex; align-items: center; justify-content: space-between; }
+.rel-subsection { margin-bottom: 14px; }
+.rel-subsection-label { font-size: 11px; font-weight: bold; color: #444; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; }
+.rel-add-btn { font-size: 11px; color: #2244aa; cursor: pointer; background: none; border: none; padding: 0; }
+.rel-add-btn:hover { text-decoration: underline; }
+.rel-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.rel-table th { background: #f5f5f5; border: 1px solid #ddd; padding: 4px 8px; text-align: left; font-weight: bold; color: #444; white-space: nowrap; }
+.rel-table td { border: 1px solid #ddd; padding: 4px 8px; color: #222; vertical-align: middle; }
+.rel-table tr:hover td { background: #fafafa; }
+.rel-table tr.inactive td { color: #999; }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+.dot-active { background: #22aa44; }
+.toggle-cell { display: flex; align-items: center; gap: 5px; }
+.toggle { width: 28px; height: 14px; border-radius: 7px; cursor: pointer; position: relative; flex-shrink: 0; transition: background 0.15s; border: none; padding: 0; }
+.toggle.on { background: #2d1b4e; }
+.toggle.off { background: #cccccc; }
+.toggle-knob { width: 10px; height: 10px; border-radius: 50%; background: white; position: absolute; top: 2px; transition: left 0.15s; }
+.toggle.on .toggle-knob { left: 16px; }
+.toggle.off .toggle-knob { left: 2px; }
+.link-btn { color: #2244aa; cursor: pointer; font-size: 11px; background: none; border: none; padding: 0; }
+.link-btn:hover { text-decoration: underline; }
+.link-btn.danger { color: #aa2222; }
+.ro-note { font-size: 10px; color: #888; font-style: italic; margin-top: 5px; }
+.bank-table { border-collapse: collapse; font-size: 11px; }
+.bank-table td { padding: 3px 8px 3px 0; vertical-align: middle; }
+.bank-table .bl { font-weight: bold; color: #444; white-space: nowrap; }
+.bank-table select { font-size: 11px; border: 1px solid #bbb; padding: 2px 4px; width: 280px; color: #222; }
+.footer { padding: 10px 14px; display: flex; justify-content: space-between; font-size: 10px; color: #999; border-top: 1px solid #e0e0e0; }
+.uptime-badge { background: #e8650a; color: white; padding: 1px 5px; border-radius: 2px; font-weight: bold; }
+.modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; align-items: center; justify-content: center; }
+.modal-bg.show { display: flex; }
+.modal { background: white; border: 1px solid #999; width: 380px; box-shadow: 2px 4px 12px rgba(0,0,0,0.25); }
+.modal-head { background: #2d1b4e; color: white; padding: 7px 12px; font-size: 12px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+.modal-head-close { color: rgba(255,255,255,0.7); cursor: pointer; font-size: 16px; line-height: 1; background: none; border: none; }
+.modal-body { padding: 14px; }
+.modal-field { margin-bottom: 11px; }
+.modal-field label { display: block; font-size: 11px; font-weight: bold; color: #444; margin-bottom: 3px; }
+.modal-field input[type=text] { width: 100%; font-size: 11px; border: 1px solid #bbb; padding: 4px 6px; color: #222; }
+.modal-field input[type=text]:focus { outline: 1px solid #2244aa; }
+.modal-field .hint { font-size: 10px; color: #888; margin-top: 2px; }
+.modal-search-results { border: 1px solid #ccc; border-top: none; max-height: 120px; overflow-y: auto; }
+.modal-search-result { padding: 5px 8px; cursor: pointer; font-size: 11px; border-bottom: 1px solid #eee; }
+.modal-search-result:hover { background: #f0f4ff; }
+.modal-search-result:last-child { border-bottom: none; }
+.modal-search-result .r-name { font-weight: bold; color: #222; }
+.modal-search-result .r-meta { color: #888; font-size: 10px; }
+.modal-selected { background: #f0f4ff; border: 1px solid #aabbee; padding: 5px 8px; font-size: 11px; display: flex; justify-content: space-between; align-items: center; }
+.modal-selected .clear { color: #888; cursor: pointer; font-size: 14px; }
+.modal-toggle-row { display: flex; align-items: center; justify-content: space-between; background: #f8f8f8; border: 1px solid #e0e0e0; padding: 7px 10px; margin-bottom: 11px; }
+.modal-toggle-label { font-size: 11px; font-weight: bold; color: #333; }
+.modal-toggle-sub { font-size: 10px; color: #888; }
+.modal-note { background: #fffbe6; border: 1px solid #e0c840; padding: 7px 10px; font-size: 10px; color: #665500; margin-bottom: 11px; line-height: 1.5; }
+.modal-foot { border-top: 1px solid #ddd; padding: 8px 14px; display: flex; justify-content: flex-end; gap: 8px; background: #f8f8f8; }
+.btn-save { font-size: 11px; padding: 4px 14px; background: #2d1b4e; color: white; border: 1px solid #2d1b4e; cursor: pointer; }
+.btn-save:hover { background: #1e1035; }
+.btn-cancel { font-size: 11px; padding: 4px 14px; background: white; color: #444; border: 1px solid #aaa; cursor: pointer; }
+.btn-cancel:hover { background: #f0f0f0; }
+.toast { position: fixed; bottom: 16px; right: 16px; background: #2d1b4e; color: white; padding: 8px 16px; font-size: 11px; box-shadow: 2px 4px 8px rgba(0,0,0,0.3); display: none; z-index: 200; }
+</style>
+</head>
+<body>
+
+<div style="border: 1px solid #999; overflow: hidden; max-width: 1280px; margin: 0 auto;">
+
+  <div class="topbar">
+    <div class="topbar-logo">FORTH</div>
+    <div class="topbar-tabs">
+      <div class="topbar-tab">Guidelines</div>
+      <div class="topbar-tab active">Accounts</div>
+      <div class="topbar-tab">PAY</div>
+      <div class="topbar-tab">Contacts</div>
+      <div class="topbar-tab">Advances</div>
+      <div class="topbar-tab">Creditors</div>
+      <div class="topbar-tab">Calendar</div>
+      <div class="topbar-tab">Accounting</div>
+      <div class="topbar-tab">Billing</div>
+      <div class="topbar-tab">Settlements</div>
+      <div class="topbar-tab">Docs</div>
+      <div class="topbar-tab">Files</div>
+      <div class="topbar-tab">E-Marketing</div>
+      <div class="topbar-tab">SMS</div>
+      <div class="topbar-tab">Reports</div>
+      <div class="topbar-tab">Admin</div>
+      <div class="topbar-tab">Engage</div>
+    </div>
+  </div>
+
+  <div class="error-banner">
+    <span class="err-icon">&#10005;</span>
+    <span><strong>ERROR:</strong> No valid email configurations found. Please configure your email in My Settings to avoid service disruption.</span>
+  </div>
+
+  <div class="actionbar">
+    <input type="text" placeholder="Search..."/>
+    <span class="actionbar-btn">&#128190; Save</span>
+    <span class="actionbar-btn">Processor Fees</span>
+  </div>
+
+  <div class="breadcrumb">
+    Admin Account Management &gt; <a href="#">View Account</a> &gt; Create / Edit Account
+  </div>
+
+  <div class="page-body">
+
+    <div class="acct-header">
+      <div class="acct-avatar">CLG</div>
+      <div>
+        <div class="acct-name">Cordoba Legal Group</div>
+        <div class="acct-meta">acct #6047 · US/Central · Debt Settlement</div>
+      </div>
+    </div>
+
+    <!-- ROW 1: Account Info / Module Access / Add Ons / Integrations / Account Fees / Web Sites -->
+    <div class="section-row">
+      <div class="section-col w2">
+        <div class="section-header">Account Information</div>
+        <div class="cb-list" style="margin-bottom:8px;"><label><input type="checkbox"> Test Account</label></div>
+        <div class="field-row"><label class="field-label">Parent Account</label><select class="field-select"><option>Cordoba Group</option></select></div>
+        <div class="field-row"><label class="field-label">Timezone</label><select class="field-select"><option>US/Central</option></select></div>
+        <div class="field-row"><label class="field-label">Sales Rep</label><select class="field-select"><option>Sarah Mitchell</option></select></div>
+        <div class="field-row"><label class="field-label">Company Name</label><input class="field-input" value="Cordoba Legal Group"/></div>
+        <div class="field-row"><label class="field-label">Account Login</label><input class="field-input" value="CLG-MAIN"/></div>
+        <div class="field-row"><label class="field-label">First Name</label><input class="field-input" value="Marco"/></div>
+        <div class="field-row"><label class="field-label">Last Name</label><input class="field-input" value="Reyes"/></div>
+        <div class="field-row"><label class="field-label">Email</label><input class="field-input" value="admin@cordobalegal.com"/></div>
+        <div class="field-row"><label class="field-label">Compliance Email(s)</label><input class="field-input" value=""/></div>
+        <div class="field-row"><label class="field-label">Phone</label><input class="field-input" value="512-555-0182"/></div>
+        <div class="field-row"><label class="field-label">Security PIN</label><input class="field-input" value=""/></div>
+
+        <div class="subhead">COMPANY ADDRESS</div>
+        <div class="field-row"><label class="field-label">Address</label><input class="field-input" value="900 Congress Ave"/></div>
+        <div class="field-row"><label class="field-label">Address 2</label><input class="field-input" value="Suite 400"/></div>
+        <div class="field-row"><label class="field-label">City</label><input class="field-input" value="Austin"/></div>
+        <div class="field-row"><label class="field-label">State</label><select class="field-select"><option>Texas</option></select></div>
+        <div class="field-row"><label class="field-label">Zip</label><input class="field-input" value="78701"/></div>
+
+        <div class="subhead">CUSTOMER SERVICE INFO</div>
+        <textarea class="textarea">Cordoba Legal Group
+900 Congress Ave Suite 400
+Austin, TX 78701
+P: 512-555-0182
+F: 512-555-0199
+E: support@cordobalegal.com
+H: 8:00 am - 5:00 pm CST Monday - Friday
+Cancellation Request - 512-555-0182</textarea>
+
+        <div class="subhead">ACCOUNT MESSAGE</div>
+        <textarea class="textarea" style="height:50px;"></textarea>
+        <div class="muted" style="margin-top:2px;">This notice will appear in the header for all users logged into the account.</div>
+      </div>
+
+      <div class="section-col" style="width:150px; min-width:150px;">
+        <div class="section-header">Module Access</div>
+        <div class="cb-list">
+          <label><input type="checkbox" checked> Accounts</label>
+          <label><input type="checkbox" checked> Guidelines</label>
+          <label><input type="checkbox"> PAY</label>
+          <label><input type="checkbox" checked> DPG Creditors</label>
+          <label><input type="checkbox" checked> Contacts</label>
+          <label><input type="checkbox"> Advances</label>
+          <label><input type="checkbox"> Loans</label>
+          <label><input type="checkbox"> Lenders</label>
+          <label><input type="checkbox" checked> Creditors</label>
+          <label><input type="checkbox" checked> Calendar</label>
+          <label><input type="checkbox" checked> Tasks</label>
+          <label><input type="checkbox" checked> Enrollments</label>
+          <label><input type="checkbox"> Accounting</label>
+          <label><input type="checkbox"> Billing</label>
+          <label><input type="checkbox"> Veritas</label>
+          <label><input type="checkbox" checked> Settlements</label>
+          <label><input type="checkbox"> Orders</label>
+          <label><input type="checkbox"> Products</label>
+          <label><input type="checkbox" checked> Docs</label>
+          <label><input type="checkbox" checked> Files</label>
+          <label><input type="checkbox" checked> E-Marketing</label>
+          <label><input type="checkbox" checked> SMS</label>
+          <label><input type="checkbox" checked> Reports</label>
+          <label><input type="checkbox" checked> Admin</label>
+          <label><input type="checkbox"> Supervest</label>
+          <label><input type="checkbox"> Engage</label>
+        </div>
+      </div>
+
+      <div class="section-col flex1">
+        <div class="section-header">Add Ons</div>
+        <div class="subhead">CREDIT</div>
+        <div class="cb-list cols2">
+          <label><input type="checkbox"> 2020 Credit</label>
+          <label><input type="checkbox"> Atlas</label>
+          <label><input type="checkbox"> Avantus</label>
+          <label><input type="checkbox"> Beyond Finance</label>
+          <label><input type="checkbox" checked> Credit Bureau Connection</label>
+          <label><input type="checkbox"> Credmo</label>
+          <label><input type="checkbox"> Data Solutions</label>
+          <label><input type="checkbox"> Equitable</label>
+          <label><input type="checkbox"> Fraud Protection Network</label>
+          <label><input type="checkbox"> iSoftPull</label>
+          <label><input type="checkbox" checked> Meridian Link</label>
+          <label><input type="checkbox"> Sharper Lending</label>
+          <label><input type="checkbox"> Spinwheel</label>
+          <label><input type="checkbox"> TransUnion</label>
+          <label><input type="checkbox"> TransUnion Canada</label>
+          <label><input type="checkbox"> Trusted Credit File</label>
+        </div>
+        <div class="subhead">CUSTOMER PORTAL</div>
+        <div class="cb-list cols2">
+          <label><input type="checkbox" checked> Customer Portal</label>
+          <label><input type="checkbox" checked> Customer Portal Notes</label>
+          <label><input type="checkbox" checked> Customer Portal Tasks</label>
+          <label><input type="checkbox" checked> New Customer Portal</label>
+        </div>
+        <div class="subhead">DEBT MANAGEMENT</div>
+        <div class="cb-list"><label><input type="checkbox" checked> Contacts Debts</label></div>
+        <div class="subhead">ELECTRONIC SIGNATURES</div>
+        <div class="cb-list"><label><input type="checkbox" checked> Clixsign</label></div>
+        <div class="subhead">EMAIL PROVIDERS</div>
+        <div class="cb-list"><label><input type="checkbox"> Google / Gmail</label></div>
+        <div class="subhead">MERCHANT CASH ADVANCE</div>
+        <div class="cb-list cols2">
+          <label><input type="checkbox"> CFP Fund Management</label>
+          <label><input type="checkbox"> Decision Logic</label>
+          <label><input type="checkbox"> Lender Matching</label>
+          <label><input type="checkbox"> Lender Submission</label>
+          <label><input type="checkbox"> OnDeck</label>
+          <label><input type="checkbox"> Remittance Batches</label>
+          <label><input type="checkbox"> Supervest</label>
+        </div>
+        <div class="subhead">MISC</div>
+        <div class="cb-list cols2">
+          <label><input type="checkbox"> Account to Account Data Sharing</label>
+          <label><input type="checkbox"> Alleviate Validation</label>
+          <label><input type="checkbox" checked> API Access</label>
+          <label><input type="checkbox"> Bank Account Verification - Free</label>
+          <label><input type="checkbox"> Bank Account Verification - Paid</label>
+          <label><input type="checkbox" checked> Budget Analysis</label>
+          <label><input type="checkbox"> ChexxInc</label>
+          <label><input type="checkbox"> Consumer Defense Partners</label>
+          <label><input type="checkbox"> Credologi DCL</label>
+          <label><input type="checkbox"> Daily Backups</label>
+          <label><input type="checkbox"> Domain Hosting</label>
+          <label><input type="checkbox"> DRSP Support Information</label>
+          <label><input type="checkbox"> Flobase</label>
+          <label><input type="checkbox"> FORTH Managed Compensation Templates</label>
+          <label><input type="checkbox"> Freedom</label>
+          <label><input type="checkbox"> Freedom Plus</label>
+          <label><input type="checkbox"> Gateway Migration Tool</label>
+          <label><input type="checkbox"> ID Credit Services</label>
+          <label><input type="checkbox"> Include Inactive Transactions</label>
+          <label><input type="checkbox"> IP Whitelisting</label>
+          <label><input type="checkbox"> LendingUSA DTC</label>
+          <label><input type="checkbox"> LendingUSA FSL</label>
+          <label><input type="checkbox"> Managed Data Cloud</label>
+          <label><input type="checkbox"> MobiLend</label>
+          <label><input type="checkbox"> Monevo</label>
+          <label><input type="checkbox"> Monevo Access</label>
+          <label><input type="checkbox"> New Credit America</label>
+          <label><input type="checkbox"> New Line Loan</label>
+          <label><input type="checkbox"> Nexgen</label>
+          <label><input type="checkbox"> Paid Support</label>
+          <label><input type="checkbox"> Powerwallet</label>
+          <label><input type="checkbox"> Script Editor</label>
+          <label><input type="checkbox"> Servicing Submission</label>
+          <label><input type="checkbox"> Skybridge</label>
+          <label><input type="checkbox"> StudentLoan Integration</label>
+          <label><input type="checkbox" checked> Time Tracking</label>
+        </div>
+        <div class="subhead">PAYMENT</div>
+        <div class="cb-list cols2">
+          <label><input type="checkbox"> Credit Cards</label>
+          <label><input type="checkbox"> Nacha Export</label>
+          <label><input type="checkbox"> QuickBooks</label>
+          <label><input type="checkbox"> SmartPayables</label>
+        </div>
+        <div class="subhead">PHONE / MESSAGING</div>
+        <div class="cb-list cols2">
+          <label><input type="checkbox"> Asterisk</label>
+          <label><input type="checkbox"> Bluerock</label>
+          <label><input type="checkbox"> Bright Pattern</label>
+          <label><input type="checkbox"> CallFire Dialer</label>
+          <label><input type="checkbox" checked> Click2Call</label>
+          <label><input type="checkbox" checked> Five9 Dialer</label>
+          <label><input type="checkbox"> Fonality</label>
+          <label><input type="checkbox"> Forth Fax</label>
+          <label><input type="checkbox"> Newbridge</label>
+          <label><input type="checkbox"> Processing of inbound emails</label>
+          <label><input type="checkbox"> RingCentral</label>
+          <label><input type="checkbox" checked> SMS</label>
+          <label><input type="checkbox"> Vastipp</label>
+          <label><input type="checkbox"> ViciDial</label>
+          <label><input type="checkbox"> yTel</label>
+        </div>
+      </div>
+
+      <div class="section-col flex1">
+        <div class="section-header">Integrations</div>
+        <div class="note-orange">NOTE: Gateways / Add-Ons MUST ALSO be enabled for service enablement.</div>
+        <div class="subhead">PAYMENT GATEWAYS</div>
+        <div class="cb-list cols2">
+          <label><input type="checkbox"> ACHBanking</label>
+          <label><input type="checkbox"> Authorize.net</label>
+          <label><input type="checkbox" checked> CFT Pay</label>
+          <label><input type="checkbox"> Checkflo</label>
+          <label><input type="checkbox"> Cuttlefish Payments</label>
+          <label><input type="checkbox"> eDebitDirect</label>
+          <label><input type="checkbox"> EPPS</label>
+          <label><input type="checkbox"> Equipay</label>
+          <label><input type="checkbox"> Payliance</label>
+          <label><input type="checkbox"> Payment Automation Network</label>
+          <label><input type="checkbox"> PayPal</label>
+          <label><input type="checkbox"> RAM</label>
+          <label><input type="checkbox"> SeamlessChex</label>
+          <label><input type="checkbox"> SmartPayables</label>
+          <label><input type="checkbox"> Supervest Processing</label>
+          <label><input type="checkbox"> Trusted Account Services</label>
+          <label><input type="checkbox"> Unitify</label>
+          <label><input type="checkbox"> USAePay</label>
+          <label><input type="checkbox"> VyaPay</label>
+        </div>
+        <div class="subhead">CREDIT / FINANCE INTEGRATIONS</div>
+        <div class="cb-list cols2">
+          <label><input type="checkbox"> Array</label>
+          <label><input type="checkbox"> BeyondFinance</label>
+          <label><input type="checkbox"> CAP</label>
+          <label><input type="checkbox"> Chirp Instant Verification</label>
+          <label><input type="checkbox" checked> Credit Bureau Connection</label>
+          <label><input type="checkbox"> Credologi DCL</label>
+          <label><input type="checkbox"> Credologi DSL</label>
+          <label><input type="checkbox"> Data Solutions</label>
+          <label><input type="checkbox"> Decision Logic</label>
+          <label><input type="checkbox" checked> Forth Credit</label>
+          <label><input type="checkbox"> Fraud Protection Network</label>
+          <label><input type="checkbox"> Freedom Plus</label>
+          <label><input type="checkbox"> Georgia Banking Company</label>
+          <label><input type="checkbox"> iSoft</label>
+          <label><input type="checkbox" checked> Lending USA DTC</label>
+          <label><input type="checkbox" checked> Lending USA FSL</label>
+          <label><input type="checkbox" checked> Meridian Link</label>
+          <label><input type="checkbox"> MicroBilt</label>
+          <label><input type="checkbox"> MobiLend</label>
+          <label><input type="checkbox"> Monevo</label>
+          <label><input type="checkbox"> Monevo Access</label>
+          <label><input type="checkbox"> New Credit America</label>
+          <label><input type="checkbox"> Old National Bank</label>
+          <label><input type="checkbox"> OnDeck</label>
+          <label><input type="checkbox"> Sharper Lending</label>
+          <label><input type="checkbox"> Skybridge</label>
+          <label><input type="checkbox"> South State Bank</label>
+          <label><input type="checkbox"> SuperMoney</label>
+          <label><input type="checkbox"> SV 2.0</label>
+          <label><input type="checkbox"> TransUnion</label>
+          <label><input type="checkbox"> Trusted Credit File</label>
+          <label><input type="checkbox"> Valley Bank</label>
+          <label><input type="checkbox"> Xactus360</label>
+        </div>
+        <div class="subhead">PHONE SYSTEMS / DIALERS</div>
+        <div class="cb-list cols2">
+          <label><input type="checkbox"> Bluerock</label>
+          <label><input type="checkbox"> Vastipp</label>
+        </div>
+        <div class="subhead">OTHER INTEGRATIONS</div>
+        <div class="cb-list cols2">
+          <label><input type="checkbox"> Aspose</label>
+          <label><input type="checkbox"> Calendly</label>
+          <label><input type="checkbox"> Century Servicing</label>
+          <label><input type="checkbox"> Consumer Defense Partners</label>
+          <label><input type="checkbox"> Egnyte</label>
+          <label><input type="checkbox"> Engage</label>
+          <label><input type="checkbox" checked> Five9SBT</label>
+          <label><input type="checkbox"> Forth Fax</label>
+          <label><input type="checkbox"> Leadtrac</label>
+          <label><input type="checkbox"> SiSense</label>
+          <label><input type="checkbox"> Snowflake</label>
+          <label><input type="checkbox"> Tokenex</label>
+          <label><input type="checkbox"> USPS</label>
+          <label><input type="checkbox"> Veritas Legal Plan</label>
+          <label><input type="checkbox"> YtelSMS</label>
+          <label><input type="checkbox"> Zendesk</label>
+        </div>
+        <div class="subhead">SSO PROVIDERS</div>
+        <div class="cb-list"><label><input type="checkbox"> Microsoft Entra</label></div>
+        <div class="subhead">SALES / MARKETING</div>
+        <div class="cb-list cols2">
+          <label><input type="checkbox"> Campaigns</label>
+          <label><input type="checkbox"> Direct Mail Management</label>
+          <label><input type="checkbox"> Multi-Company</label>
+          <label><input type="checkbox" checked> Sales Scripts</label>
+        </div>
+      </div>
+
+      <div class="section-col" style="width:180px; min-width:180px;">
+        <div class="section-header">Account Fees</div>
+        <div class="cb-list">
+          <label><input type="checkbox" checked> DPG Client</label>
+          <label><input type="checkbox"> Processing HOLD</label>
+          <label><input type="checkbox" checked> Require Gateway Auth</label>
+          <label><input type="checkbox" checked> Send DPG Welcome</label>
+        </div>
+        <div class="field-row" style="margin-top:6px;"><label class="field-label" style="width:80px;min-width:80px;">Customer ID Prefix</label><input class="field-input" style="width:70px;" value="CLG"/></div>
+
+        <div class="subhead">FORTH PAY MANAGED PAYEES</div>
+        <div class="cb-list" style="max-height:220px; overflow-y:auto; border:1px solid #eee; padding:4px 6px;">
+          <label><input type="checkbox"> DebtPayPro</label>
+          <label><input type="checkbox"> DPG Fee Escrow</label>
+          <label><input type="checkbox"> DPG Operating</label>
+          <label><input type="checkbox"> Alliance 8 Fee Escrow</label>
+          <label><input type="checkbox"> Alliance LG Fee Escrow</label>
+          <label><input type="checkbox"> Trujillo Fee Escrow</label>
+          <label><input type="checkbox"> Simple Online Services Escrow</label>
+          <label><input type="checkbox"> EMA Fee Escrow</label>
+          <label><input type="checkbox"> Debt Pay Op</label>
+          <label><input type="checkbox"> Debt Pay, Inc</label>
+          <label><input type="checkbox"> Equitable Acceptance</label>
+          <label><input type="checkbox"> BAD DEBT</label>
+          <label><input type="checkbox"> RAM</label>
+          <label><input type="checkbox"> SAS</label>
+          <label><input type="checkbox"> Fortress Legal Plan</label>
+          <label><input type="checkbox"> DPG OR</label>
+          <label><input type="checkbox"> Forth Test One</label>
+          <label><input type="checkbox"> JCCP</label>
+          <label><input type="checkbox"> LandingUSA</label>
+          <label><input type="checkbox"> Consumer Defense Partners</label>
+          <label><input type="checkbox"> NexGen 2</label>
+          <label><input type="checkbox"> NexGen 3</label>
+          <label class="muted" style="font-style:italic;">+ per-state escheat payees…</label>
+        </div>
+      </div>
+
+      <div class="section-col" style="width:120px; min-width:120px;">
+        <div class="section-header">Web Sites</div>
+        <a href="#" class="link-blue">Create A New Site</a>
+        <div class="muted" style="margin-top:8px; line-height:1.5;">There are no web sites setup on this account</div>
+      </div>
+    </div>
+
+    <!-- ROW 2: Products -->
+    <div class="section-row">
+      <div class="section-col" style="flex:1;">
+        <div class="section-header">Products</div>
+        <div class="cb-list" style="column-count:4; column-gap:20px;">
+          <label><input type="checkbox" checked> Debt Settlement</label>
+          <label><input type="checkbox"> Tax Resolution</label>
+          <label><input type="checkbox"> Credit Repair</label>
+          <label><input type="checkbox"> Bankruptcy 7</label>
+          <label><input type="checkbox"> Debt Management</label>
+          <label><input type="checkbox"> Merchant Services</label>
+          <label><input type="checkbox"> Foreclosure Defense</label>
+          <label><input type="checkbox"> Pre-paid Legal</label>
+          <label><input type="checkbox"> Web Development</label>
+          <label><input type="checkbox"> Other</label>
+          <label><input type="checkbox"> Sales Agent</label>
+          <label><input type="checkbox"> Student Loans</label>
+          <label><input type="checkbox"> Lead</label>
+          <label><input type="checkbox"> Interest Rate Negotiation</label>
+          <label><input type="checkbox"> General / Not Defined</label>
+          <label><input type="checkbox"> Loan Modifications</label>
+          <label><input type="checkbox"> Short Sale</label>
+          <label><input type="checkbox"> New Purchase / Refinance</label>
+          <label><input type="checkbox"> Attorney</label>
+          <label><input type="checkbox"> Trustee</label>
+          <label><input type="checkbox"> Bankruptcy 13</label>
+          <label><input type="checkbox"> Broker/Realtor</label>
+          <label><input type="checkbox"> FSB - Good</label>
+          <label><input type="checkbox"> FSB - Better</label>
+          <label><input type="checkbox"> FSB - Best</label>
+          <label><input type="checkbox"> B2B</label>
+          <label><input type="checkbox"> FSB</label>
+          <label><input type="checkbox"> Business Loans</label>
+          <label><input type="checkbox"> Legal Debt Protection</label>
+          <label><input type="checkbox"> Income Protection</label>
+          <label><input type="checkbox"> Personal Injury</label>
+          <label><input type="checkbox"> Legal Shield</label>
+          <label><input type="checkbox"> Medical Auditing</label>
+          <label><input type="checkbox"> Refinance</label>
+          <label><input type="checkbox"> Financial Restoration</label>
+          <label><input type="checkbox"> Bankruptcy V</label>
+          <label><input type="checkbox"> RACP</label>
+          <label><input type="checkbox"> Bookkeeping</label>
+          <label><input type="checkbox"> Equipment Financing</label>
+          <label><input type="checkbox"> Commercial Mortgage</label>
+          <label><input type="checkbox"> PayDay Relief</label>
+          <label><input type="checkbox"> 2nd Loan Settlement</label>
+          <label><input type="checkbox"> Debt Validation</label>
+          <label><input type="checkbox"> Client</label>
+          <label><input type="checkbox"> FDCPA</label>
+          <label><input type="checkbox"> Debt Resolution</label>
+          <label><input type="checkbox"> Financial Coaching</label>
+          <label><input type="checkbox"> Employee</label>
+          <label><input type="checkbox"> Lender</label>
+          <label><input type="checkbox"> Investor</label>
+          <label><input type="checkbox"> Lead Buyer</label>
+          <label><input type="checkbox"> Business Credit</label>
+          <label><input type="checkbox"> Software</label>
+          <label><input type="checkbox"> Mod Appeal</label>
+          <label><input type="checkbox"> Mortgage</label>
+          <label><input type="checkbox"> CNG</label>
+          <label><input type="checkbox"> Dealer Auto Loans</label>
+          <label><input type="checkbox"> Business Credit Lines</label>
+          <label><input type="checkbox"> TruckSuite</label>
+          <label><input type="checkbox"> Insolvency</label>
+          <label><input type="checkbox"> In-House Services</label>
+          <label><input type="checkbox"> Collections</label>
+          <label><input type="checkbox"> Survey</label>
+          <label><input type="checkbox"> Consumer Loans</label>
+          <label><input type="checkbox"> Success</label>
+          <label><input type="checkbox"> Credit Monitoring</label>
+          <label><input type="checkbox"> Carrier</label>
+          <label><input type="checkbox"> Syndicator</label>
+          <label><input type="checkbox"> Business Credit Lines PL</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 3: Gateways -->
+    <div class="section-row">
+      <div class="section-col" style="flex:1;">
+        <div class="section-header">Gateways</div>
+        <div style="column-count:4; column-gap:20px; font-size:11px;">
+          <div class="radio-row"><input type="radio" name="gw" checked> <input type="checkbox" checked> FORTH Custodial</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Meracord</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> RAM</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Global Holdings</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Self-Saver</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Other</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> FORTH G CG Chase</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Bayview Trust</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Fire Intl</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Meritus - BK</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Bayview Temp</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> FORTH Credit Repair</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox" checked> CFT Pay</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> USA E-Pay</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> EPPS</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Capital Payments</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Vanco</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> FORTH Legal</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> FORTH VBA</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> IOLTA</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> StudentLoanSupport</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> StudentLoanAdvisors</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> NMI</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Bluefin</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Consumer Solutions</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> AuthorizeNet</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Citibank</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Trans2Pay</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> CMS/Worldpay</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> eDebitDirect</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Bluepay</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> ACHWorks</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Paypal</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Secure Account Service</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Paypal PayFlow</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Braintree</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Forte</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> GoTo Billing</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> PayZang</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Payment Automation Network</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> L3 Payments</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Equitable Acceptance</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> EFT Canada</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> ChexxInc</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> ACH Processing Company</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Actum</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> GroupISO</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Global Client Solutions / NMI</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Electronic Payment Systems</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> MojoPay</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> CMS/Pivitol</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> CMS/WorldPay2</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> CMS/TSYS</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> FEDChex</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> FNB</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Account Management Plus</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> ACH.com</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> ACHBanking.com</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> VyaPay</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Trusted Accounts Services</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Payliance</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Unitify</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Equipay</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Supervest Processing</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> SeamlessChex</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Cuttlefish Payments</div>
+          <div class="radio-row"><input type="radio" name="gw"> <input type="checkbox"> Valley Bank</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 4: RELATIONSHIPS (new) -->
+    <div class="rel-section">
+      <div class="rel-section-title">
+        Relationships
+        <span style="font-size: 10px; color: #888; font-weight: normal; font-style: italic;">Manage affiliate-servicer submission relationships for this account</span>
+      </div>
+
+      <div class="rel-subsection">
+        <div class="rel-subsection-label">
+          Submits To
+          <button class="rel-add-btn" onclick="openModal()">+ Add relationship</button>
+        </div>
+        <table class="rel-table">
+          <thead>
+            <tr>
+              <th>Account Name</th>
+              <th>Acct #</th>
+              <th>Active</th>
+              <th>Created</th>
+              <th>Created By</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="submits-body">
+            <tr>
+              <td><button class="link-btn">Ironclad Legal Center</button></td>
+              <td>3821</td>
+              <td>
+                <div class="toggle-cell">
+                  <button class="toggle on" onclick="toggleRow(this)"><div class="toggle-knob"></div></button>
+                  <span>Yes</span>
+                </div>
+              </td>
+              <td>03/15/2026</td>
+              <td>L. Ortiz</td>
+              <td>
+                <button class="link-btn">Manage mappings</button> &nbsp;
+                <button class="link-btn danger" onclick="removeRow(this)">Remove</button>
+              </td>
+            </tr>
+            <tr class="inactive">
+              <td><button class="link-btn">National Debt Services</button></td>
+              <td>2210</td>
+              <td>
+                <div class="toggle-cell">
+                  <button class="toggle off" onclick="toggleRow(this)"><div class="toggle-knob"></div></button>
+                  <span>No</span>
+                </div>
+              </td>
+              <td>04/01/2026</td>
+              <td>R. Chen</td>
+              <td>
+                <button class="link-btn">Manage mappings</button> &nbsp;
+                <button class="link-btn danger" onclick="removeRow(this)">Remove</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="rel-subsection">
+        <div class="rel-subsection-label">Receives From</div>
+        <table class="rel-table">
+          <thead>
+            <tr>
+              <th>Account Name</th>
+              <th>Acct #</th>
+              <th>Active</th>
+              <th>Created</th>
+              <th>Created By</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><button class="link-btn">Allied Debt Relief</button></td>
+              <td>4490</td>
+              <td><span class="status-dot dot-active"></span>Yes</td>
+              <td>02/10/2026</td>
+              <td>L. Ortiz</td>
+            </tr>
+            <tr>
+              <td><button class="link-btn">Freedom Financial Services</button></td>
+              <td>5103</td>
+              <td><span class="status-dot dot-active"></span>Yes</td>
+              <td>01/22/2026</td>
+              <td>R. Chen</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="ro-note">Receives From relationships are read-only. To manage, navigate to the submitting account.</div>
+      </div>
+    </div>
+
+    <!-- ROW 5: Bank Account Assignment -->
+    <div class="rel-section" style="border-bottom:none;">
+      <div class="rel-section-title" style="justify-content:flex-start;">Bank Account Assignment</div>
+      <table class="bank-table">
+        <tr><td class="bl">Previous Settlement Account</td><td><select><option>--Select--</option></select></td></tr>
+        <tr><td class="bl">Intake Account</td><td><select><option>Old National Bank - Client Deposits</option></select></td></tr>
+        <tr><td class="bl">Fee Account</td><td><select><option>--Select--</option></select></td></tr>
+        <tr><td class="bl">Custodial Account</td><td><select><option>Old National Bank - Custodial Account</option></select></td></tr>
+        <tr><td class="bl">Old Settlement Account</td><td><select><option>--Select--</option></select></td></tr>
+        <tr><td class="bl">Current Settlement Account</td><td><select><option>Georgia Banking Company - Cordoba Legal Group</option></select></td></tr>
+      </table>
+    </div>
+
+    <div class="footer">
+      <span>System Status</span>
+      <span>Set Forth, Inc © 2008 - 2026</span>
+      <span>This page was rendered in 3.41 seconds &nbsp; <span class="uptime-badge">uptime 100%</span></span>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="modal-head">
+      Add Relationship
+      <button class="modal-head-close" onclick="closeModal()">&#215;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-field">
+        <label>Receiver Account</label>
+        <input type="text" id="search-input" placeholder="Search by account name or ID..." oninput="handleSearch(this.value)" autocomplete="off"/>
+        <div id="search-results"></div>
+        <div id="selected-display" style="display:none;"></div>
+        <div class="hint">Type to search for the account this account will submit files to.</div>
+      </div>
+      <div class="modal-toggle-row">
+        <div>
+          <div class="modal-toggle-label">Set as active immediately</div>
+          <div class="modal-toggle-sub">Leave off until both accounts have configured mappings</div>
+        </div>
+        <div style="margin-left:12px;">
+          <button class="toggle off" id="modal-toggle" onclick="toggleModal(this)"><div class="toggle-knob"></div></button>
+        </div>
+      </div>
+      <div class="modal-note">
+        Creating this relationship will not affect file submission behavior until the Active toggle is switched on. Both accounts should configure their document type mappings in Sharing &amp; Mappings first.
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveRel()">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const accounts = [
+  { id: "1122", name: "Clearpoint Debt Solutions" },
+  { id: "7788", name: "Pacific Debt Relief" },
+  { id: "9901", name: "Summit Financial Partners" },
+  { id: "3344", name: "Horizon Debt Group" },
+  { id: "6612", name: "Clear Start Tax" },
+];
+let selected = null;
+let modalActive = false;
+
+function openModal() {
+  selected = null; modalActive = false;
+  document.getElementById('search-input').value = '';
+  document.getElementById('search-input').style.display = 'block';
+  document.getElementById('search-input').style.border = '1px solid #bbb';
+  document.getElementById('search-results').innerHTML = '';
+  document.getElementById('selected-display').style.display = 'none';
+  const t = document.getElementById('modal-toggle');
+  t.className = 'toggle off'; t.innerHTML = '<div class="toggle-knob"></div>';
+  document.getElementById('modal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('show');
+}
+
+function handleSearch(v) {
+  if (selected) return;
+  const box = document.getElementById('search-results');
+  if (!v.trim()) { box.innerHTML = ''; return; }
+  const hits = accounts.filter(a => a.name.toLowerCase().includes(v.toLowerCase()) || a.id.includes(v));
+  if (!hits.length) {
+    box.innerHTML = '<div style="padding:5px 8px;font-size:11px;color:#888;">No accounts found</div>';
+    return;
+  }
+  box.className = 'modal-search-results';
+  box.innerHTML = hits.map(a =>
+    `<div class="modal-search-result" onclick="selectAcct('${a.id}','${a.name}')">
+      <div class="r-name">${a.name}</div>
+      <div class="r-meta">acct #${a.id}</div>
+    </div>`
+  ).join('');
+}
+
+function selectAcct(id, name) {
+  selected = { id, name };
+  document.getElementById('search-results').innerHTML = '';
+  document.getElementById('search-input').style.display = 'none';
+  const d = document.getElementById('selected-display');
+  d.style.display = 'flex';
+  d.className = 'modal-selected';
+  d.innerHTML = `<div><strong>${name}</strong> &nbsp;<span style="color:#888;font-size:10px;">acct #${id}</span></div><span class="clear" onclick="clearSel()">&#215;</span>`;
+}
+
+function clearSel() {
+  selected = null;
+  document.getElementById('search-input').style.display = 'block';
+  document.getElementById('search-input').value = '';
+  document.getElementById('selected-display').style.display = 'none';
+}
+
+function toggleModal(btn) {
+  modalActive = !modalActive;
+  btn.className = 'toggle ' + (modalActive ? 'on' : 'off');
+  btn.innerHTML = '<div class="toggle-knob"></div>';
+}
+
+function toggleRow(btn) {
+  const isOn = btn.classList.contains('on');
+  btn.className = 'toggle ' + (isOn ? 'off' : 'on');
+  btn.innerHTML = '<div class="toggle-knob"></div>';
+  btn.nextElementSibling.textContent = isOn ? 'No' : 'Yes';
+  btn.closest('tr').className = isOn ? 'inactive' : '';
+}
+
+function removeRow(btn) {
+  btn.closest('tr').remove();
+}
+
+function saveRel() {
+  if (!selected) {
+    document.getElementById('search-input').style.border = '1px solid red';
+    return;
+  }
+  const row = `<tr class="${modalActive ? '' : 'inactive'}">
+    <td><button class="link-btn">${selected.name}</button></td>
+    <td>${selected.id}</td>
+    <td><div class="toggle-cell">
+      <button class="toggle ${modalActive ? 'on' : 'off'}" onclick="toggleRow(this)"><div class="toggle-knob"></div></button>
+      <span>${modalActive ? 'Yes' : 'No'}</span>
+    </div></td>
+    <td>05/01/2026</td>
+    <td>You</td>
+    <td><button class="link-btn">Manage mappings</button> &nbsp;<button class="link-btn danger" onclick="removeRow(this)">Remove</button></td>
+  </tr>`;
+  document.getElementById('submits-body').insertAdjacentHTML('beforeend', row);
+  closeModal();
+  const t = document.getElementById('toast');
+  t.textContent = 'Relationship saved successfully';
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2500);
+}
+</script>
+</body>
+</html>
