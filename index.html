@@ -105,6 +105,55 @@ body { font-family: Arial, Helvetica, sans-serif; font-size: 12px; background: #
 .btn-cancel { font-size: 11px; padding: 4px 14px; background: white; color: #444; border: 1px solid #aaa; cursor: pointer; }
 .btn-cancel:hover { background: #f0f0f0; }
 .toast { position: fixed; bottom: 16px; right: 16px; background: #2d1b4e; color: white; padding: 8px 16px; font-size: 11px; box-shadow: 2px 4px 8px rgba(0,0,0,0.3); display: none; z-index: 200; }
+
+/* ── Manage Mappings readiness overlay ── */
+.rdy-overlay { display: none; position: fixed; inset: 0; background: #f0f0f0; z-index: 300; overflow-y: auto; }
+.rdy-overlay.show { display: block; }
+.rdy-shell { max-width: 1280px; margin: 0 auto; border: 1px solid #999; background: white; min-height: 100vh; }
+.rdy-crumb { background: white; padding: 8px 14px; font-size: 11px; color: #666; border-bottom: 1px solid #ddd; }
+.rdy-crumb a { color: #2244aa; text-decoration: none; cursor: pointer; }
+.rdy-back { display: inline-flex; align-items: center; gap: 5px; color: #2244aa; cursor: pointer; font-size: 11px; margin: 12px 14px 0; font-weight: bold; }
+.rdy-back:hover { text-decoration: underline; }
+.rdy-body { padding: 18px 22px 40px; }
+.rdy-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.rdy-title { font-size: 17px; font-weight: 500; color: #222; }
+.rdy-sub { font-size: 12px; color: #888; margin-bottom: 16px; }
+.rdy-chip { font-size: 11px; padding: 3px 12px; border-radius: 11px; font-weight: bold; }
+.rdy-chip.active { background: #e3f5e3; color: #2a7a2a; border: 1px solid #a8d8a8; }
+.rdy-chip.inactive { background: #eee; color: #888; border: 1px solid #ccc; }
+.rdy-flow { display: flex; align-items: center; gap: 10px; background: #f8f7fb; border: 1px solid #e4e0ec; padding: 12px 16px; margin-bottom: 20px; }
+.rdy-flow-node { font-size: 12px; font-weight: bold; color: #2d1b4e; background: white; border: 1px solid #cfc7de; padding: 6px 12px; border-radius: 4px; }
+.rdy-flow-arrow { color: #8a7db0; font-size: 16px; }
+.rdy-flow-label { font-size: 10px; color: #999; margin-left: auto; font-style: italic; }
+.rdy-cards { display: flex; gap: 16px; margin-bottom: 22px; }
+.rdy-card { flex: 1; border: 1px solid #e0e0e0; border-radius: 4px; overflow: hidden; }
+.rdy-card-head { background: #f5f5f5; padding: 8px 12px; border-bottom: 1px solid #e0e0e0; display: flex; align-items: center; justify-content: space-between; }
+.rdy-card-title { font-size: 12px; font-weight: bold; color: #333; }
+.rdy-card-role { font-size: 10px; color: #888; }
+.rdy-card-body { padding: 12px; }
+.rdy-prog-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.rdy-prog-label { font-size: 11px; color: #555; }
+.rdy-prog-count { font-size: 12px; font-weight: bold; color: #333; }
+.rdy-bar { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin-bottom: 4px; }
+.rdy-bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s; }
+.rdy-bar-fill.done { background: #4caf50; }
+.rdy-bar-fill.partial { background: #e8a013; }
+.rdy-status-line { font-size: 10px; margin-top: 6px; }
+.rdy-status-line.ok { color: #2a7a2a; }
+.rdy-status-line.warn { color: #c06000; }
+.rdy-section-label { font-size: 11px; font-weight: bold; color: #444; text-transform: uppercase; letter-spacing: 0.04em; margin: 18px 0 8px; }
+.rdy-map-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.rdy-map-table th { background: #f5f5f5; border: 1px solid #ddd; padding: 5px 10px; text-align: left; font-weight: bold; color: #444; }
+.rdy-map-table td { border: 1px solid #ddd; padding: 5px 10px; color: #222; vertical-align: middle; }
+.rdy-arrow-cell { text-align: center; color: #999; width: 30px; }
+.rdy-sys-tag { font-size: 9px; background: #eee; color: #888; padding: 1px 6px; border-radius: 8px; margin-left: 6px; }
+.rdy-lock { margin-right: 4px; }
+.rdy-warn { color: #c06000; margin-right: 5px; font-weight: bold; }
+.rdy-val-ro { color: #555; font-style: italic; }
+.rdy-val-set { color: #222; }
+.rdy-unmapped-val { color: #c06000; font-style: italic; }
+.rdy-note { background: #fffbe6; border: 1px solid #e0c840; padding: 8px 12px; font-size: 10px; color: #665500; margin-top: 14px; line-height: 1.5; }
+.rdy-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
 </style>
 </head>
 <body>
@@ -671,7 +720,7 @@ Cancellation Request - 512-555-0182</textarea>
               <td>03/15/2026</td>
               <td>L. Ortiz</td>
               <td>
-                <button class="link-btn">Manage mappings</button> &nbsp;
+                <button class="link-btn" onclick="openReadiness('Ironclad Legal Center','3821',true)">Manage mappings</button> &nbsp;
                 <button class="link-btn danger" onclick="removeRow(this)">Remove</button>
               </td>
             </tr>
@@ -687,7 +736,7 @@ Cancellation Request - 512-555-0182</textarea>
               <td>04/01/2026</td>
               <td>R. Chen</td>
               <td>
-                <button class="link-btn">Manage mappings</button> &nbsp;
+                <button class="link-btn" onclick="openReadiness('National Debt Services','2210',false)">Manage mappings</button> &nbsp;
                 <button class="link-btn danger" onclick="removeRow(this)">Remove</button>
               </td>
             </tr>
@@ -787,6 +836,80 @@ Cancellation Request - 512-555-0182</textarea>
 
 <div class="toast" id="toast"></div>
 
+<!-- Manage Mappings readiness overlay -->
+<div class="rdy-overlay" id="rdy-overlay">
+  <div class="rdy-shell">
+    <div class="rdy-crumb">
+      Admin Account Management &gt; <a onclick="closeReadiness()">View Account</a> &gt; <a onclick="closeReadiness()">Cordoba Legal Group</a> &gt; Relationship Mappings
+    </div>
+    <div class="rdy-back" onclick="closeReadiness()">&#8592; Back to account</div>
+    <div class="rdy-body">
+      <div class="rdy-head">
+        <div class="rdy-title" id="rdy-title">Relationship Mappings</div>
+        <span class="rdy-chip" id="rdy-chip">—</span>
+      </div>
+      <div class="rdy-sub" id="rdy-sub"></div>
+
+      <div class="rdy-flow">
+        <span class="rdy-flow-node">Cordoba Legal Group</span>
+        <span class="rdy-flow-arrow">&#10142;</span>
+        <span class="rdy-flow-node" id="rdy-flow-receiver">—</span>
+        <span class="rdy-flow-label">Document type mappings translate as files cross this relationship</span>
+      </div>
+
+      <div class="rdy-cards">
+        <div class="rdy-card">
+          <div class="rdy-card-head">
+            <span class="rdy-card-title">Sender side · Cordoba Legal Group</span>
+            <span class="rdy-card-role">configures mappings</span>
+          </div>
+          <div class="rdy-card-body">
+            <div class="rdy-prog-row">
+              <span class="rdy-prog-label">Document types mapped</span>
+              <span class="rdy-prog-count" id="rdy-send-count">—</span>
+            </div>
+            <div class="rdy-bar"><div class="rdy-bar-fill" id="rdy-send-bar" style="width:0%"></div></div>
+            <div class="rdy-status-line" id="rdy-send-status"></div>
+          </div>
+        </div>
+        <div class="rdy-card">
+          <div class="rdy-card-head">
+            <span class="rdy-card-title" id="rdy-recv-title">Receiver side</span>
+            <span class="rdy-card-role">read-only view</span>
+          </div>
+          <div class="rdy-card-body">
+            <div class="rdy-prog-row">
+              <span class="rdy-prog-label">Types visible to receiver</span>
+              <span class="rdy-prog-count" id="rdy-recv-count">—</span>
+            </div>
+            <div class="rdy-bar"><div class="rdy-bar-fill done" id="rdy-recv-bar" style="width:100%"></div></div>
+            <div class="rdy-status-line ok">Receiver sees mappings as read-only once activated.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rdy-section-label">Sender document type mappings</div>
+      <table class="rdy-map-table">
+        <thead>
+          <tr>
+            <th>Cordoba document type</th>
+            <th class="rdy-arrow-cell"></th>
+            <th id="rdy-map-recv-col">Maps to</th>
+          </tr>
+        </thead>
+        <tbody id="rdy-map-body"></tbody>
+      </table>
+
+      <div class="rdy-note" id="rdy-note"></div>
+
+      <div class="rdy-actions">
+        <button class="btn-cancel" onclick="closeReadiness()">Back</button>
+        <button class="btn-save" onclick="rdySaved()">Save mappings</button>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script>
 const accounts = [
   { id: "1122", name: "Clearpoint Debt Solutions" },
@@ -797,6 +920,108 @@ const accounts = [
 ];
 let selected = null;
 let modalActive = false;
+
+function openReadiness(name, acctNum, isActive) {
+  document.getElementById('rdy-title').textContent = 'Relationship Mappings · ' + name;
+  document.getElementById('rdy-sub').textContent = 'Cordoba Legal Group  →  ' + name + '  ·  acct #' + acctNum;
+  document.getElementById('rdy-flow-receiver').textContent = name;
+  document.getElementById('rdy-recv-title').textContent = 'Receiver side · ' + name;
+  document.getElementById('rdy-map-recv-col').textContent = 'Maps to (' + name + ')';
+
+  const chip = document.getElementById('rdy-chip');
+  chip.textContent = isActive ? 'Active' : 'Inactive';
+  chip.className = 'rdy-chip ' + (isActive ? 'active' : 'inactive');
+
+  // Sender doc types: 2 system (auto-mapped, locked) + 3 custom.
+  // Active relationship = fully mapped; inactive demo = 2 custom still unmapped.
+  const systemRows = [
+    { name: 'General / Misc', to: 'General / Misc' },
+    { name: 'Client Agreement', to: 'Client Agreement' }
+  ];
+  const customRows = isActive
+    ? [
+        { name: 'POA', to: 'Power of Attorney', mapped: true },
+        { name: 'CapitalONE ATC', to: 'ATC - Capital One / Discover', mapped: true },
+        { name: 'Hardship Letter', to: 'Hardship Documentation', mapped: true }
+      ]
+    : [
+        { name: 'POA', to: 'Power of Attorney', mapped: true },
+        { name: 'CapitalONE ATC', to: null, mapped: false },
+        { name: 'Hardship Letter', to: null, mapped: false }
+      ];
+
+  const totalCustom = customRows.length;
+  const mappedCustom = customRows.filter(r => r.mapped).length;
+  const totalAll = systemRows.length + totalCustom;
+  const mappedAll = systemRows.length + mappedCustom;
+  const pct = Math.round((mappedAll / totalAll) * 100);
+  const complete = mappedCustom === totalCustom;
+
+  document.getElementById('rdy-send-count').textContent = mappedAll + ' of ' + totalAll;
+  const bar = document.getElementById('rdy-send-bar');
+  bar.style.width = pct + '%';
+  bar.className = 'rdy-bar-fill ' + (complete ? 'done' : 'partial');
+
+  const sendStatus = document.getElementById('rdy-send-status');
+  if (complete) {
+    sendStatus.className = 'rdy-status-line ok';
+    sendStatus.textContent = '\u2713 All document types mapped.';
+  } else {
+    const unmappedNames = customRows.filter(r => !r.mapped).map(r => r.name).join(', ');
+    sendStatus.className = 'rdy-status-line warn';
+    sendStatus.textContent = '\u26A0 ' + (totalCustom - mappedCustom) + ' unmapped: ' + unmappedNames;
+  }
+
+  document.getElementById('rdy-recv-count').textContent = totalAll + ' of ' + totalAll;
+
+  // Build the mapping table
+  let html = '';
+  systemRows.forEach(r => {
+    html += `<tr style="background:#fafafa;">
+      <td>${r.name}<span class="rdy-sys-tag">system</span></td>
+      <td class="rdy-arrow-cell">&#8596;</td>
+      <td><span class="rdy-lock">&#128274;</span><span class="rdy-val-ro">${r.to} (auto-mapped)</span></td>
+    </tr>`;
+  });
+  customRows.forEach(r => {
+    if (r.mapped) {
+      html += `<tr>
+        <td>${r.name}</td>
+        <td class="rdy-arrow-cell">&#8596;</td>
+        <td><span class="rdy-val-set">${r.to}</span></td>
+      </tr>`;
+    } else {
+      html += `<tr>
+        <td><span class="rdy-warn">&#9888;</span>${r.name}</td>
+        <td class="rdy-arrow-cell">&#8596;</td>
+        <td><span class="rdy-unmapped-val">Not mapped</span></td>
+      </tr>`;
+    }
+  });
+  document.getElementById('rdy-map-body').innerHTML = html;
+
+  const note = document.getElementById('rdy-note');
+  if (isActive) {
+    note.innerHTML = 'This relationship is <strong>active</strong>. Documents submitted from Cordoba Legal Group are translated to ' + name + '\u2019s document types using the mappings above. Unmapped types fall back to Uploaded Files \u2014 no documents are ever lost.';
+  } else {
+    note.innerHTML = 'This relationship is <strong>inactive</strong>. It will not affect file submission until a Forth agent activates it \u2014 and both sides should complete their mappings first. Unmapped types will fall back to Uploaded Files.';
+  }
+
+  document.getElementById('rdy-overlay').classList.add('show');
+  document.getElementById('rdy-overlay').scrollTop = 0;
+}
+
+function closeReadiness() {
+  document.getElementById('rdy-overlay').classList.remove('show');
+}
+
+function rdySaved() {
+  closeReadiness();
+  const t = document.getElementById('toast');
+  t.textContent = 'Mappings saved';
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2500);
+}
 
 function openModal() {
   selected = null; modalActive = false;
@@ -881,7 +1106,7 @@ function saveRel() {
     </div></td>
     <td>05/01/2026</td>
     <td>You</td>
-    <td><button class="link-btn">Manage mappings</button> &nbsp;<button class="link-btn danger" onclick="removeRow(this)">Remove</button></td>
+    <td><button class="link-btn" onclick="openReadiness('${selected.name.replace(/'/g,"\\'")}','${selected.id}',${modalActive})">Manage mappings</button> &nbsp;<button class="link-btn danger" onclick="removeRow(this)">Remove</button></td>
   </tr>`;
   document.getElementById('submits-body').insertAdjacentHTML('beforeend', row);
   closeModal();
